@@ -158,6 +158,10 @@ input::placeholder{color:oklch(0.62 0.012 260)}
 .btn-ao{background:oklch(0.80 0.12 65 / .14);color:oklch(0.86 0.10 65);font-weight:600}
 .btn-ao:hover{background:oklch(0.80 0.12 65 / .22);color:oklch(0.86 0.10 65)}
 .btn-dc{gap:7px;border:1px solid var(--line2);color:var(--text);font-weight:500}  /* secondary; 'Read answer' is primary */
+#wip-banner{display:none;background:oklch(0.80 0.12 65 / .14);border-bottom:1px solid oklch(0.80 0.12 65 / .35);color:var(--text);font-size:14px;line-height:1.5;padding:10px 0}
+#wip-banner b{color:var(--accent)}
+.links-off #wip-banner{display:block}
+.links-off .by-ao,.links-off .img-flag{display:none}
 .btn-dc:hover{border-color:oklch(0.45 0.01 260);color:var(--text)}
 #more{display:flex;justify-content:center;margin-top:20px}
 #more:empty{display:none}
@@ -235,6 +239,9 @@ input::placeholder{color:oklch(0.62 0.012 260)}
 </style>
 </head>
 <body>
+<div id="wip-banner" role="status">
+  <div class="wrap"><b>Work in progress.</b> Our Discord channels were deleted in an attack on 15 Nov 2026, so the old doubt threads are gone for now. The questions and tags below are kept, and we are restoring answers here. Thank you for your patience.</div>
+</div>
 <header id="topbar">
   <div class="wrap tb-row">
     <span class="logo">__SERVER_NAME__ <span>Doubts</span></span>
@@ -252,7 +259,7 @@ input::placeholder{color:oklch(0.62 0.012 260)}
       <a href="https://www.youtube.com/@iteachchem" target="_blank" rel="noopener">YouTube</a>
       <a href="https://discord.gg/Ust8YpSCYf" target="_blank" rel="noopener">Discord</a>
       <a href="https://t.me/iTeachChem" target="_blank" rel="noopener">Telegram</a>
-      <a href="https://www.answeroverflow.com/c/1226379612238385242" target="_blank" rel="noopener" title="All Discord doubts, searchable on Google">Answer Overflow</a>
+      <a class="by-ao" href="https://www.answeroverflow.com/c/1226379612238385242" target="_blank" rel="noopener" title="All Discord doubts, searchable on Google">Answer Overflow</a>
       <a href="https://github.com/iteachc/" target="_blank" rel="noopener">GitHub</a>
       <a href="https://in.linkedin.com/in/iteachchem" target="_blank" rel="noopener">LinkedIn</a>
       <a href="https://forms.gle/v1hMz8to44tUUNbF8" target="_blank" rel="noopener">Feedback</a>
@@ -304,7 +311,13 @@ input::placeholder{color:oklch(0.62 0.012 260)}
 // Telegram's link preview. A local build can still inline them (then this isn't null).
 let THREADS = /*__DATA__*/;
 
-const DISCORD_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.2.5a18 18 0 0 1 4.3 1.4 13.6 13.6 0 0 0-15 0A18 18 0 0 1 8.8 3.5L8.6 3a19.8 19.8 0 0 0-4.9 1.4A20.6 20.6 0 0 0 .2 18.2a19.9 19.9 0 0 0 6 3l.8-1.3a13 13 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4a13 13 0 0 1-2 1l.8 1.3a19.9 19.9 0 0 0 6-3 20.5 20.5 0 0 0-2.5-13.5ZM8.3 15c-1 0-1.7-.9-1.7-2s.8-2 1.7-2 1.7.9 1.7 2-.7 2-1.7 2Zm7.4 0c-1 0-1.7-.9-1.7-2s.8-2 1.7-2 1.7.9 1.7 2-.7 2-1.7 2Z"/></svg>';
+// LINKS_LIVE: the old Discord threads (and their Answer Overflow copies) were deleted on
+// 15 Nov 2026. While false, cards show title + tags only, with no dead links, and the
+// work-in-progress banner is shown. Set to true to bring the buttons and banner-free page back.
+const LINKS_LIVE = false;
+if (!LINKS_LIVE) document.documentElement.classList.add('links-off');
+
+const DISCORD_ICON ='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.2.5a18 18 0 0 1 4.3 1.4 13.6 13.6 0 0 0-15 0A18 18 0 0 1 8.8 3.5L8.6 3a19.8 19.8 0 0 0-4.9 1.4A20.6 20.6 0 0 0 .2 18.2a19.9 19.9 0 0 0 6 3l.8-1.3a13 13 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4a13 13 0 0 1-2 1l.8 1.3a19.9 19.9 0 0 0 6-3 20.5 20.5 0 0 0-2.5-13.5ZM8.3 15c-1 0-1.7-.9-1.7-2s.8-2 1.7-2 1.7.9 1.7 2-.7 2-1.7 2Zm7.4 0c-1 0-1.7-.9-1.7-2s.8-2 1.7-2 1.7.9 1.7 2-.7 2-1.7 2Z"/></svg>';
 
 const state = { subject:'chemistry', chapter:'__all__', sub:'__all__', q:'', solved:false, limit:400 };
 const $ = s => document.querySelector(s);
@@ -398,7 +411,9 @@ function renderGrid(){
     const primary = t.a || t.u;
     return '<div class="card">'
       +(t.pin?'<span class="pin-label">Pinned</span>':'')
-      +'<a class="card-title" href="'+primary+'" target="_blank" rel="noopener">'+esc(t.t||'(untitled)')+'</a>'
+      +(LINKS_LIVE
+        ? '<a class="card-title" href="'+primary+'" target="_blank" rel="noopener">'+esc(t.t||'(untitled)')+'</a>'
+        : '<span class="card-title">'+esc(t.t||'(untitled)')+'</span>')
       +(t.p?'<div class="card-preview">'+esc(cleanMentions(t.p))+'</div>':'')
       +'<div class="tags">'+chTag+lowTag+'</div>'
       +'<div class="card-meta">'
@@ -406,10 +421,10 @@ function renderGrid(){
       +(t.im?'<span class="img-flag" title="This doubt includes an image — open it in Discord to view.">image</span>':'')
       +(t.d?'<span class="card-date">'+fmtDate(t.d)+'</span>':'')
       +'</div>'
-      +'<div class="card-btns">'
+      +(!LINKS_LIVE ? '</div>' : '<div class="card-btns">'
       +(t.a?'<a class="btn btn-ao" href="'+t.a+'" target="_blank" rel="noopener" title="Read the full answer on the web — no Discord login needed">Read answer</a>':'')
       +'<a class="btn btn-dc" href="'+t.u+'" target="_blank" rel="noopener" title="Open the thread in Discord to reply" aria-label="Open in Discord">'+DISCORD_ICON+'Open</a>'
-      +'</div></div>';
+      +'</div></div>');
   }).join('');
   if(more){ if(all.length>ts.length){ const nxt=Math.min(400, all.length-ts.length); more.innerHTML='<button id="more-btn">Show '+nxt+' more <span class="left">· '+(all.length-ts.length)+' left</span></button>'; $('#more-btn').onclick=()=>{ state.limit=(state.limit||400)+400; renderGrid(); }; } else more.innerHTML=''; }
 }
